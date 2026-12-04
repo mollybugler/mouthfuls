@@ -2,6 +2,8 @@
 // Saves the signup as a Resend contact and sends the confirmation email.
 // Needs RESEND_API_KEY (Full access) in Vercel → Settings → Environment Variables.
 
+import { unsubscribeUrl } from "./unsubscribe.js";
+
 const FROM = "Mouthfuls <hello@playmouthfuls.com>";
 const SEND_CONFIRMATION = true;
 
@@ -43,16 +45,20 @@ export default async function handler(req, res) {
 }
 
 export function sendConfirmation(to, subject = "You're on the Mouthfuls waitlist!") {
+  const optOut = unsubscribeUrl(to);
   return resend("POST", "/emails", {
     from: FROM,
     to,
     reply_to: CONTACT_EMAIL,
     subject,
-    html: confirmationHtml(),
+    // Lets Gmail, Apple Mail etc. show their own "Unsubscribe" button.
+    headers: { "List-Unsubscribe": "<" + optOut + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    html: confirmationHtml(optOut),
     text:
       "Your seat is saved!\n\nThanks for joining the Mouthfuls waitlist. " +
       "We'll let you know the moment we launch. In the meantime, follow along while we are building.\n\n" +
-      "TikTok: " + TIKTOK_URL + "\nInstagram: " + INSTAGRAM_URL + "\n\n— The Mouthfuls team",
+      "TikTok: " + TIKTOK_URL + "\nInstagram: " + INSTAGRAM_URL + "\n\n— The Mouthfuls team\n\n" +
+      "Don't want these emails? Unsubscribe: " + optOut,
   });
 }
 
@@ -64,7 +70,7 @@ function resend(method, path, body) {
   });
 }
 
-function confirmationHtml() {
+function confirmationHtml(optOut) {
   const img = (name) => SITE_URL + "/assets/" + name;
   const display = "DynaPuff, 'Arial Rounded MT Bold', Helvetica, Arial, sans-serif";
   const text = "Figtree, Helvetica, Arial, sans-serif";
@@ -98,6 +104,8 @@ function confirmationHtml() {
     '<img src="' + img("mark.png") + '" width="44" alt="" style="display:block;width:44px;height:auto;border:0;margin:0 auto 14px;">' +
     '<p style="margin:0;font-size:13px;line-height:1.6;color:#FFF3EA;">You’re getting this because you joined the Mouthfuls waitlist.<br>Questions? Shoot us a note at ' +
     '<a href="mailto:' + CONTACT_EMAIL + '" style="color:#FF98DD;">' + CONTACT_EMAIL + "</a>.</p>" +
+    '<p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#FFF3EA;opacity:0.8;">Don’t want these emails? ' +
+    '<a href="' + optOut + '" style="color:#FFF3EA;text-decoration:underline;">Unsubscribe</a></p>' +
     "</td></tr></table></td></tr>" +
 
     "</table></body></html>"
