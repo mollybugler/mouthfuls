@@ -76,7 +76,7 @@ function confirmationHtml(optOut) {
   const text = "Figtree, Helvetica, Arial, sans-serif";
   const pill = (href, label) =>
     '<a href="' + href + '" style="font-family:' + display + ';font-weight:700;font-size:15px;text-decoration:none;' +
-    'color:#6E1221;background:#85C2FF;box-shadow:4px 4px 0 #FA3520;padding:10px 22px;border-radius:999px;display:inline-block;margin:0 8px;">' + label + "</a>";
+    'color:#6E1221;background:#85C2FF;border-right:4px solid #FA3520;border-bottom:4px solid #FA3520;padding:10px 22px;border-radius:999px;display:inline-block;margin:0 8px;">' + label + "</a>";
 
   return (
     '<!doctype html><html style="background:#6E1221;"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
